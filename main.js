@@ -314,43 +314,69 @@ document.querySelectorAll(".topics details").forEach((d) => {
   d.querySelector("summary").addEventListener("click", (e) => e.preventDefault());
   d.addEventListener("toggle", () => { d.open = true; });
 });
-// ===== Cursor effects: spotlight, card glow, dot + ring =====
-(function cursorFx() {
+// ===== Subtle pointer spotlight (keeps the native cursor visible) =====
+(function pointerSpotlight() {
   if (still || !matchMedia("(pointer:fine)").matches) return;
-  const root = document.documentElement;
-  const make = (cls) => { const el = document.createElement("div"); el.className = cls; el.setAttribute("aria-hidden", "true"); document.body.append(el); return el; };
-  const spot = make("spotlight"), dot = make("cursor-dot"), ring = make("cursor-ring");
-  root.classList.add("has-cursor");
-
-  // Cards that get the following glow
-  document.querySelectorAll(".topics details,.focus a,.skill,.project-card,.direct-links li,.post-row,.timeline-entry")
-    .forEach((c) => (c.dataset.glow = ""));
-
-  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
-  addEventListener("pointermove", (e) => {
-    x = e.clientX; y = e.clientY;
-    root.style.setProperty("--mx", x + "px");
-    root.style.setProperty("--my", y + "px");
-    root.classList.add("cursor-on");
-    const t = e.target;
-    root.classList.toggle("cursor-text", !!t.closest?.("input,textarea"));
-    root.classList.toggle("cursor-link", !!t.closest?.("a,button,summary,label"));
-    const card = t.closest?.("[data-glow]");
+  const spot = document.createElement("div");
+  spot.className = "pointer-spotlight";
+  document.body.append(spot);
+  let raf = 0, x = 0, y = 0;
+  addEventListener("pointermove", (event) => {
+    x = event.clientX; y = event.clientY;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      document.documentElement.style.setProperty("--pointer-x", `${x}px`);
+      document.documentElement.style.setProperty("--pointer-y", `${y}px`);
+      raf = 0;
+    });
+    const card = event.target.closest?.(".problem-grid>a,.service-grid-v2>a,.portfolio-v2 article,.steps-grid>div,.about-cap-grid>div,.svc-card,.svc-cap,.project-card");
     if (card) {
       const r = card.getBoundingClientRect();
-      card.style.setProperty("--x", x - r.left + "px");
-      card.style.setProperty("--y", y - r.top + "px");
+      card.style.setProperty("--card-x", `${x-r.left}px`);
+      card.style.setProperty("--card-y", `${y-r.top}px`);
     }
   }, { passive: true });
-  document.addEventListener("pointerleave", () => root.classList.remove("cursor-on"));
-
-  (function loop() {
-    rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-   dot.style.translate = `${x}px ${y}px`;
-ring.style.translate = `${rx}px ${ry}px`;
-    requestAnimationFrame(loop);
-  })();
 })();
+
+// ===== Scroll choreography, staggered cards and gentle tilt =====
+(function detailMotion() {
+  if (still) return;
+  document.body.classList.add("motion-ready");
+  const selectors = [
+    ".hero-copy-v2 > *", ".board-v2", ".section-heading-v2", ".problem-grid > *",
+    ".service-grid-v2 > *", ".solution-list > *", ".steps-grid > *", ".portfolio-v2 article",
+    ".about-hero-v2 > *", ".about-row-v2", ".about-cap-grid > *", ".about-principles > *",
+    ".contact-layout > *", ".contact-form", ".closing-v2 > *", ".page-hero-v2 > *",
+    ".svc-card", ".svc-cap", ".topics details", ".faq details", ".post-row", ".feature-post"
+  ].join(",");
+  const targets = [...document.querySelectorAll(selectors)];
+  targets.forEach((el) => {
+    if (el.closest(".hero-copy-v2") && el.matches(".eyebrow")) return;
+    el.classList.add("motion-item");
+    const siblings = [...el.parentElement.children].filter((node) => node.matches(selectors));
+    el.style.setProperty("--motion-delay", `${Math.min(siblings.indexOf(el), 5) * 85}ms`);
+  });
+  if (!("IntersectionObserver" in window)) { targets.forEach((el) => el.classList.add("is-in")); return; }
+  const observer = new IntersectionObserver((entries, io) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add("is-in");
+    io.unobserve(entry.target);
+  }), { threshold: 0.12, rootMargin: "0px 0px -50px 0px" });
+  targets.forEach((el) => observer.observe(el));
+
+  if (matchMedia("(pointer:fine)").matches) {
+    document.querySelectorAll(".problem-grid>a,.steps-grid>div,.about-cap-grid>div,.portfolio-art,.board-v2").forEach((card) => {
+      card.addEventListener("pointermove", (event) => {
+        const r = card.getBoundingClientRect();
+        const px = (event.clientX-r.left)/r.width-.5, py=(event.clientY-r.top)/r.height-.5;
+        card.style.setProperty("--tilt-x", `${-py*2.2}deg`);
+        card.style.setProperty("--tilt-y", `${px*2.8}deg`);
+      });
+      card.addEventListener("pointerleave", () => { card.style.setProperty("--tilt-x", "0deg"); card.style.setProperty("--tilt-y", "0deg"); });
+    });
+  }
+})();
+
 // ===== Contact form -> Google Sheet =====
 (function contactForm() {
   const form = document.querySelector(".contact-form"); if (!form) return;

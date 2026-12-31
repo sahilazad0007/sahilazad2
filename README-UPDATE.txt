@@ -1,19 +1,17 @@
-SAHIL AZAD PORTFOLIO — UPDATED WEBSITE FILES
+SAHIL AZAD PORTFOLIO — MOTION UPDATE
 
-What changed
-- Rebuilt the homepage around prospective clients and business problems.
-- Replaced the project page's invented KPI mockup figures with clearly labelled illustrative solution areas.
-- Reworked the About page and contact-page presentation.
-- Replaced the inconsistent visual overrides with one responsive design system.
-- Kept the existing detailed service pages, assets, navigation behaviour, contact destinations and supporting pages.
-- SEO metadata, canonical URLs, structured data, sitemap and robots file were not intentionally edited.
+This update keeps the approved DM Sans + Manrope typography and client-first page structure.
+It brings back two recognisable elements from the original portfolio: the interactive messy-data-to-clear-report hero visual and the moving tools ticker.
 
-Deploy
-1. Extract this ZIP.
-2. Upload the contents of the sahilazad-main folder to the existing GitHub repository, replacing the old files.
-3. Commit and push; Vercel should redeploy from the connected repository.
-4. Test the contact form in the deployed site and confirm the form submission arrives.
+Motion included:
+- Hero entrance choreography and staggered scroll reveals across pages
+- Interactive hero visual with animated block reorganisation (Three.js when available; CSS fallback otherwise)
+- Pausable tool marquee
+- Subtle pointer spotlight and card pointer response on desktop
+- Card hover lift, button sheen and directional link feedback
+- Reduced-motion support for visitors who request less animation
 
-Notes
-- Dashboard and workflow artwork is explicitly illustrative, not client performance data.
-- The contact form retains the existing Google Apps Script submission endpoint in main.js. Submit a test enquiry after deployment to verify delivery.
+SEO metadata, canonical tags, sitemap and robots files were not intentionally edited.
+Contact form endpoint and existing navigation logic were retained.
+
+Deploy: replace the existing site files with the contents of this folder, then commit/push to the connected Git repository.

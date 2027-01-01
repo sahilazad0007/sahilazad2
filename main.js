@@ -326,3 +326,17 @@ document.querySelectorAll(".topics details").forEach((d) => {
   }), { threshold: 0.15 });
   cards.forEach((c, i) => { c.style.setProperty("--d", `${(i % 3) * 0.12}s`); c.classList.add("wait"); io.observe(c); });
 })();
+
+// Problem tabs (click and arrow keys)
+(function cvTabs() {
+  const tabs = [...document.querySelectorAll(".cv-tabs [role=tab]")];
+  const pick = (t) => tabs.forEach((b) => { const on = b === t; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; document.getElementById(b.getAttribute("aria-controls")).hidden = !on; });
+  tabs.forEach((t, i) => {
+    t.tabIndex = i ? -1 : 0;
+    t.addEventListener("click", () => pick(t));
+    t.addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+      const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); pick(n);
+    });
+  });
+})();

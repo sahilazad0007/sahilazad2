@@ -14,7 +14,7 @@ const arrow = '<span aria-hidden="true">↗</span>';
 const SERVICES = [["data-analytics.html","Data analytics"],["ai-automation.html","AI and automation"],["business-intelligence.html","Business intelligence"],["process-automation.html","Business process automation"],["web-development.html","Web development"]];
 const servicesMenu = () => `<div class="has-menu"><a href="${ROOT}services.html"${currentPage === "services" ? ' aria-current="page"' : ""}>Services</a><button type="button" class="sub-toggle" aria-label="Show services" aria-expanded="false">▾</button><div class="submenu">${SERVICES.map(([href, label]) => `<a href="${ROOT}${href}">${label}</a>`).join("")}</div></div>`;
 const navLink = ([page, href, label]) => page === "services" ? servicesMenu() : `<a href="${ROOT}${href}"${page === currentPage ? ' aria-current="page"' : ""}${page === "contact" ? ' class="nav-contact"' : ""}>${label}${page === "contact" ? arrow : ""}</a>`;
-const wordmark = `<a href="${ROOT}index.html" class="brand logo" aria-label="Sahil Azad, home"><span aria-hidden="true">sah<span class="dot-i">ı</span>l<b>azad</b></span></a>`;
+const wordmark = `<a href="${ROOT}index.html" class="brand logo cv-logo" aria-label="Sahil Azad, home"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><path class="lg a" d="M2 22l7-4 7 4-7 4z M2 22v7l7 4v-7z"/><path class="lg b" d="M11 15l7-4 7 4-7 4z M11 15v14l7 4V19z"/><path class="lg c" d="M20 8l7-4 7 4-7 4z M20 8v21l7 4V12z M34 8v21l-7 4V12z"/></svg><span aria-hidden="true">sahil<b>azad</b></span></a>`;
 document.body.insertAdjacentHTML("afterbegin", `
   <div class="progress" aria-hidden="true"></div>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -339,4 +339,15 @@ document.querySelectorAll(".topics details").forEach((d) => {
       const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); pick(n);
     });
   });
+})();
+
+// Home motion: reveal sections as they scroll into view
+(function cvReveal() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const items = document.querySelectorAll(".cv-sec h2, .cv-tabs, .cv-row, .cv-case, .cv-map, .cv-cta .cv-in");
+  const io = new IntersectionObserver((list) => list.forEach((en) => {
+    if (!en.isIntersecting) return;
+    en.target.classList.add("cv-in-view"); io.unobserve(en.target);
+  }), { threshold: 0.15 });
+  items.forEach((el, i) => { el.style.setProperty("--d", `${(i % 3) * 90}ms`); el.classList.add("cv-rv"); io.observe(el); });
 })();

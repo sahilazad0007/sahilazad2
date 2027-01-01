@@ -1,17 +1,11 @@
-SAHIL AZAD PORTFOLIO — MOTION UPDATE
+SAHIL AZAD PORTFOLIO — PHOTO HERO UPDATE
 
-This update keeps the approved DM Sans + Manrope typography and client-first page structure.
-It brings back two recognisable elements from the original portfolio: the interactive messy-data-to-clear-report hero visual and the moving tools ticker.
+Changes in this version:
+- Removed the 3D/WebGL hero animation and related Three.js loading.
+- Removed the animated technology ticker strip.
+- Replaced the interactive data transformation panel with a locally hosted, photo-led hero background blended into the dark teal background.
+- Removed pointer-driven 3D tilt effects.
+- Kept the existing DM Sans / Manrope typography and refined 2D scroll/hover motion.
+- Kept SEO metadata, sitemap, robots.txt, navigation and contact form integration unchanged.
 
-Motion included:
-- Hero entrance choreography and staggered scroll reveals across pages
-- Interactive hero visual with animated block reorganisation (Three.js when available; CSS fallback otherwise)
-- Pausable tool marquee
-- Subtle pointer spotlight and card pointer response on desktop
-- Card hover lift, button sheen and directional link feedback
-- Reduced-motion support for visitors who request less animation
-
-SEO metadata, canonical tags, sitemap and robots files were not intentionally edited.
-Contact form endpoint and existing navigation logic were retained.
-
-Deploy: replace the existing site files with the contents of this folder, then commit/push to the connected Git repository.
+Deploy the contents of this folder to the existing Vercel project.
